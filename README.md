@@ -1,6 +1,5 @@
 # Tetris_JS
 ********************
-Na pasta inserida existem dois arquivos, um .JS (O código em si), e outro .html (O que temo código porém em formato web para ser jogado apenas com o download).
-Basta baixar as versões e executar.
+In the inserted folder, there are two files: one .JS (the code itself), and one .html (the same code but in web format, meant to be played by simply downloading). Just download the versions and run them.
 *****************
-# Autor: Daniel Tomazi de Oliveira
+# Author: Daniel Tomazi de Oliveira
