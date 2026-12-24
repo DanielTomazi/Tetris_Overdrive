@@ -1,0 +1,15 @@
+<main class="page">
+    <header>
+        <button class="icon" aria-label="Voltar" @onclick="OnBack">
+            <svg viewBox="0 0 24 24" class="stroke"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <h1>@Title</h1>
+    </header>
+    @ChildContent
+</main>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public EventCallback OnBack { get; set; }
+}

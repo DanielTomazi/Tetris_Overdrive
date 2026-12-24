@@ -1,0 +1,19 @@
+<Page Title="Conquistas" OnBack="OnBack">
+    <p>@Profile.Achievements.Count de @Achievement.All.Length liberadas</p>
+    <ul class="achievements">
+        @foreach (var achievement in Achievement.All)
+        {
+            var earned = Profile.Achievements.Contains(achievement.Id);
+            <li class="@(earned ? "earned" : "")">
+                <strong>@achievement.Name</strong>
+                <span>@achievement.Hint</span>
+                <small>@(earned ? "Liberada" : "Bloqueada")</small>
+            </li>
+        }
+    </ul>
+</Page>
+
+@code {
+    [Parameter, EditorRequired] public Profile Profile { get; set; } = null!;
+    [Parameter] public EventCallback OnBack { get; set; }
+}

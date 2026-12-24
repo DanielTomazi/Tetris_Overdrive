@@ -1,0 +1,52 @@
+<Page Title="Ajustes" OnBack="OnBack">
+    <div class="settings">
+        <label>
+            <span>Música</span>
+            <input type="range" min="0" max="10" @bind="Settings.Music" @bind:after="Changed" />
+        </label>
+        <label>
+            <span>Efeitos sonoros</span>
+            <input type="range" min="0" max="10" @bind="Settings.Effects" @bind:after="Changed" />
+        </label>
+        <label>
+            <span>Velocidade ao segurar para os lados</span>
+            <select @bind="Settings.Speed" @bind:after="Changed">
+                <option value="0">Lenta</option>
+                <option value="1">Normal</option>
+                <option value="2">Rápida</option>
+            </select>
+        </label>
+        <label>
+            <span>Tema</span>
+            <select @bind="Settings.Theme" @bind:after="Changed">
+                <option value="azulejo">Azulejo</option>
+                <option value="noite">Noite</option>
+                <option value="cerrado">Cerrado</option>
+            </select>
+        </label>
+        <label>
+            <span>Mostrar onde a peça vai cair</span>
+            <input type="checkbox" @bind="Settings.Ghost" @bind:after="Changed" />
+        </label>
+        <label>
+            <span>Tremores e partículas</span>
+            <input type="checkbox" @bind="Settings.Motion" @bind:after="Changed" />
+        </label>
+        <label>
+            <span>Botões de toque no celular</span>
+            <input type="checkbox" @bind="Settings.TouchButtons" @bind:after="Changed" />
+        </label>
+        <label>
+            <span>Vibração no celular</span>
+            <input type="checkbox" @bind="Settings.Vibrate" @bind:after="Changed" />
+        </label>
+    </div>
+</Page>
+
+@code {
+    [Parameter, EditorRequired] public Settings Settings { get; set; } = null!;
+    [Parameter] public EventCallback OnChange { get; set; }
+    [Parameter] public EventCallback OnBack { get; set; }
+
+    private Task Changed() => OnChange.InvokeAsync();
+}

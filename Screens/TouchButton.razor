@@ -1,0 +1,26 @@
+<button type="button" class="@Class" aria-label="@Label"
+        @onpointerdown="Down" @onpointerup="Up" @onpointercancel="Up" @onpointerleave="Up">
+    <svg viewBox="0 0 24 24">@ChildContent</svg>
+</button>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public string Class { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public Action<bool>? OnPress { get; set; }
+
+    private bool _down;
+
+    private void Down()
+    {
+        _down = true;
+        OnPress?.Invoke(true);
+    }
+
+    private void Up()
+    {
+        if (!_down) return;
+        _down = false;
+        OnPress?.Invoke(false);
+    }
+}

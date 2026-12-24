@@ -1,0 +1,33 @@
+<main class="menu">
+    <canvas id="logo" role="img" aria-label="Tetris"></canvas>
+
+    <div class="modes">
+        @foreach (var mode in ModeInfo.All)
+        {
+            var best = Profile.Ranking(mode.Mode).FirstOrDefault();
+            <button class="mode mode-@mode.Mode.ToString().ToLowerInvariant()" @onclick="() => OnPlay.InvokeAsync(mode.Mode)">
+                <span class="name">@mode.Name</span>
+                <span class="summary">@mode.Summary</span>
+                @if (best is not null)
+                {
+                    <span class="best">Recorde @Format.Best(mode.Mode, best)</span>
+                }
+            </button>
+        }
+    </div>
+
+    <nav class="links" aria-label="Mais opções">
+        <button @onclick="() => OnOpen.InvokeAsync(Screen.Help)">Como jogar</button>
+        <button @onclick="() => OnOpen.InvokeAsync(Screen.Ranking)">Recordes</button>
+        <button @onclick="() => OnOpen.InvokeAsync(Screen.Achievements)">Conquistas</button>
+        <button @onclick="() => OnOpen.InvokeAsync(Screen.Settings)">Ajustes</button>
+        <button @onclick="OnDemo">Ver o robô jogar</button>
+    </nav>
+</main>
+
+@code {
+    [Parameter, EditorRequired] public Profile Profile { get; set; } = null!;
+    [Parameter] public EventCallback<Mode> OnPlay { get; set; }
+    [Parameter] public EventCallback OnDemo { get; set; }
+    [Parameter] public EventCallback<Screen> OnOpen { get; set; }
+}

@@ -1,0 +1,53 @@
+<Page Title="Como jogar" OnBack="OnBack">
+    <div class="help">
+        <section>
+            <h2>No teclado</h2>
+            <dl class="keys">
+                <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Mover</dd></div>
+                <div><dt><kbd>↓</kbd></dt><dd>Descer mais rápido</dd></div>
+                <div><dt><kbd>Espaço</kbd></dt><dd>Derrubar de uma vez</dd></div>
+                <div><dt><kbd>↑</kbd> <kbd>Z</kbd></dt><dd>Girar para cada lado</dd></div>
+                <div><dt><kbd>C</kbd></dt><dd>Guardar a peça</dd></div>
+                <div><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Usar poderes</dd></div>
+                <div><dt><kbd>P</kbd> <kbd>R</kbd></dt><dd>Pausar, reiniciar</dd></div>
+            </dl>
+        </section>
+        <section>
+            <h2>No toque</h2>
+            <dl class="keys">
+                <div><dt>Arrastar para o lado</dt><dd>Mover</dd></div>
+                <div><dt>Tocar</dt><dd>Girar</dd></div>
+                <div><dt>Arrastar para baixo</dt><dd>Descer mais rápido</dd></div>
+                <div><dt>Deslizar rápido para baixo</dt><dd>Derrubar</dd></div>
+                <div><dt>Deslizar para cima</dt><dd>Guardar a peça</dd></div>
+            </dl>
+        </section>
+        <section>
+            <h2>Blocos especiais do Arcade</h2>
+            <p>A cada cinco peças, uma traz um bloco especial. Ele dispara quando a linha dele é limpa.</p>
+            <dl class="keys">
+                <div><dt>Bomba</dt><dd>Destrói tudo até 2 blocos de distância</dd></div>
+                <div><dt>Raio</dt><dd>Limpa a coluna inteira</dd></div>
+                <div><dt>Estrela</dt><dd>Dá 30 de energia</dd></div>
+            </dl>
+        </section>
+        <section>
+            <h2>Poderes do Arcade</h2>
+            <p>Limpar linhas e cumprir missões enche a energia. A partir do nível 4, uma linha de lixo sobe a cada 40 segundos.</p>
+            <dl class="keys">
+                @foreach (var power in Powers.All)
+                {
+                    <div><dt>@power.Name (@power.Cost)</dt><dd>@power.Hint</dd></div>
+                }
+            </dl>
+        </section>
+        <section>
+            <h2>Para pontuar mais</h2>
+            <p>Limpe 4 linhas de uma vez, encaixe a peça T girando no último instante (T-Spin) e limpe linhas com peças seguidas para fazer combos. Repetir Tetris ou T-Spin em sequência vale 50% a mais.</p>
+        </section>
+    </div>
+</Page>
+
+@code {
+    [Parameter] public EventCallback OnBack { get; set; }
+}

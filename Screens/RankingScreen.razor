@@ -1,0 +1,52 @@
+<Page Title="Recordes" OnBack="OnBack">
+    <div class="tabs">
+        @foreach (var mode in ModeInfo.All)
+        {
+            <button aria-pressed="@(mode.Mode == _mode ? "true" : "false")" @onclick="() => _mode = mode.Mode">@mode.Name</button>
+        }
+    </div>
+
+    @if (Profile.Ranking(_mode) is { Count: > 0 } records)
+    {
+        <table>
+            <thead>
+                <tr><th>#</th><th>@(ModeInfo.Of(_mode).TimeRanked ? "Tempo" : "Pontos")</th><th>Linhas</th><th>Nível</th><th>Data</th></tr>
+            </thead>
+            <tbody>
+                @for (var i = 0; i < records.Count; i++)
+                {
+                    var record = records[i];
+                    <tr>
+                        <td>@(i + 1)</td>
+                        <td><strong>@Format.Best(_mode, record)</strong></td>
+                        <td>@record.Lines</td>
+                        <td>@record.Level</td>
+                        <td>@record.Date.ToString("dd/MM/yy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p class="empty">Nenhuma partida registrada neste modo. Jogue uma para abrir o ranking.</p>
+    }
+
+    <h2>No total</h2>
+    <dl class="totals">
+        <div><dt>Partidas</dt><dd>@Format.Number(Profile.Stats.Games)</dd></div>
+        <div><dt>Linhas</dt><dd>@Format.Number(Profile.Stats.Lines)</dd></div>
+        <div><dt>Peças</dt><dd>@Format.Number(Profile.Stats.Pieces)</dd></div>
+        <div><dt>Tetris</dt><dd>@Format.Number(Profile.Stats.Tetrises)</dd></div>
+        <div><dt>T-Spins</dt><dd>@Format.Number(Profile.Stats.TSpins)</dd></div>
+        <div><dt>Maior combo</dt><dd>@Profile.Stats.BestCombo</dd></div>
+        <div><dt>Tempo de jogo</dt><dd>@Format.Hours(Profile.Stats.Time)</dd></div>
+    </dl>
+</Page>
+
+@code {
+    [Parameter, EditorRequired] public Profile Profile { get; set; } = null!;
+    [Parameter] public EventCallback OnBack { get; set; }
+
+    private Mode _mode;
+}

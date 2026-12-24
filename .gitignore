@@ -1,0 +1,16 @@
+# Saída de compilação
+bin/
+obj/
+publish/
+
+# SDK baixado pela Vercel e configuração local dela
+.dotnet/
+.vercel/
+
+# Editores e sistema
+.vs/
+.vscode/
+.idea/
+*.user
+.DS_Store
+Thumbs.db

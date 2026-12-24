@@ -1,0 +1,137 @@
+@switch (_screen)
+{
+    case Screen.Menu:
+        <MenuScreen Profile="_profile" OnPlay="mode => StartGame(mode)" OnDemo="() => StartGame(Mode.Arcade, demo: true)" OnOpen="Open" />
+        break;
+    case Screen.Ranking:
+        <RankingScreen Profile="_profile" OnBack="GoToMenu" />
+        break;
+    case Screen.Achievements:
+        <AchievementsScreen Profile="_profile" OnBack="GoToMenu" />
+        break;
+    case Screen.Settings:
+        <SettingsScreen Settings="_profile.Settings" OnChange="ApplySettings" OnBack="GoToMenu" />
+        break;
+    case Screen.Help:
+        <HelpScreen OnBack="GoToMenu" />
+        break;
+    case Screen.Game when _engine is not null:
+        <main class="game @(_engine.Mode == Mode.Arcade ? "arcade" : "") @(ShowControls ? "with-controls" : "")">
+            <header class="bar">
+                <h1>@(_bot is null ? ModeInfo.Of(_engine.Mode).Name : "Demonstração")</h1>
+                <span class="clock">@Format.Time(_engine.Mode == Mode.Ultra ? Engine.UltraDuration - _engine.Time : _engine.Time)</span>
+                <button class="icon" aria-label="Pausar" @onclick="Pause" disabled="@(_phase == Phase.Ended)">
+                    <svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>
+                </button>
+            </header>
+
+            <section class="hold panel">
+                <h2>Guardada</h2>
+                <canvas id="hold"></canvas>
+            </section>
+
+            <section class="stats panel">
+                <div class="score"><h2>Pontos</h2><strong>@Format.Number(_engine.Score)</strong></div>
+                <div><h2>Nível</h2><strong>@_engine.Level</strong></div>
+                <div>
+                    <h2>@(_engine.Mode == Mode.Sprint ? "Faltam" : "Linhas")</h2>
+                    <strong>@(_engine.Mode == Mode.Sprint ? Math.Max(0, Engine.SprintGoal - _engine.Lines) : _engine.Lines)</strong>
+                </div>
+            </section>
+
+            <div class="board" data-gesture>
+                <canvas id="board"></canvas>
+                <div class="callouts" aria-live="polite">
+                    @foreach (var callout in _callouts)
+                    {
+                        <p @key="callout.Id" class="size-@callout.Size">@callout.Text</p>
+                    }
+                </div>
+                @if (_phase == Phase.Countdown)
+                {
+                    <div class="count" @key="_countShown">@_countShown</div>
+                }
+                @if (_phase == Phase.Paused)
+                {
+                    <div class="overlay" role="dialog" aria-label="Jogo pausado">
+                        <h2>Pausado</h2>
+                        <button class="primary" @onclick="Resume">Continuar</button>
+                        <button @onclick="Restart">Reiniciar</button>
+                        <button @onclick="GoToMenu">Sair para o menu</button>
+                    </div>
+                }
+                @if (_phase == Phase.Ended)
+                {
+                    <div class="overlay" role="dialog" aria-label="Fim da partida">
+                        <h2>@EndTitle</h2>
+                        <p class="result">@(_engine is { Mode: Mode.Sprint, Finished: true } ? Format.Time(_engine.Time) : Format.Number(_engine.Score))</p>
+                        @if (_position > 0)
+                        {
+                            <p class="place">@(_position == 1 ? "Novo recorde!" : $"{_position}º lugar no seu ranking")</p>
+                        }
+                        <dl>
+                            <div><dt>Linhas</dt><dd>@_engine.Lines</dd></div>
+                            <div><dt>Maior combo</dt><dd>@Math.Max(0, _engine.MaxCombo)</dd></div>
+                            <div><dt>Tetris</dt><dd>@_engine.Tetrises</dd></div>
+                            <div><dt>T-Spins</dt><dd>@_engine.TSpins</dd></div>
+                        </dl>
+                        <button class="primary" @onclick="Restart">Jogar de novo</button>
+                        <button @onclick="GoToMenu">Sair para o menu</button>
+                    </div>
+                }
+            </div>
+
+            <section class="next panel">
+                <h2>Próximas</h2>
+                @for (var i = 0; i < 5; i++)
+                {
+                    <canvas id="next@(i)"></canvas>
+                }
+            </section>
+
+            @if (_engine.Mode == Mode.Arcade)
+            {
+                <section class="mission panel">
+                    <h2>Missão</h2>
+                    <p>@_engine.Mission!.Text</p>
+                    <progress max="@_engine.Mission.Goal" value="@_engine.Mission.Progress" aria-label="Progresso da missão"></progress>
+                </section>
+
+                <section class="powers panel">
+                    <h2>Energia <span>@_engine.Energy</span></h2>
+                    <progress max="@Engine.MaxEnergy" value="@_engine.Energy" aria-label="Energia"></progress>
+                    <div class="power-list">
+                        @foreach (var power in Powers.All)
+                        {
+                            <button disabled="@(_engine.Energy < power.Cost)" title="@power.Hint" @onclick="() => UsePower(power.Power)">
+                                <kbd>@((int)power.Power + 1)</kbd>
+                                <span>@power.Name</span>
+                                <small>@power.Cost</small>
+                            </button>
+                        }
+                    </div>
+                </section>
+            }
+
+            @if (ShowControls)
+            {
+                <nav class="controls" aria-label="Controles de toque">
+                    <TouchButton Label="Esquerda" OnPress="down => Input(e => e.PressLeft(down))"><path d="M15 5l-7 7 7 7" /></TouchButton>
+                    <TouchButton Label="Direita" OnPress="down => Input(e => e.PressRight(down))"><path d="M9 5l7 7-7 7" /></TouchButton>
+                    <TouchButton Label="Descer" OnPress="down => Input(e => e.SoftDrop = down)"><path d="M5 9l7 7 7-7" /></TouchButton>
+                    <TouchButton Label="Derrubar" OnPress="down => Tap(down, e => e.HardDrop())"><path d="M5 5l7 7 7-7M5 12l7 7 7-7" /></TouchButton>
+                    <TouchButton Label="Guardar" OnPress="down => Tap(down, e => e.Hold())"><path d="M12 4v10M7 9.5l5 5 5-5M4 19h16" /></TouchButton>
+                    <TouchButton Label="Girar" Class="rotate" OnPress="down => Tap(down, e => e.Rotate(1))"><path d="M19 12a7 7 0 1 1-2.3-5.2M19 3v5h-5" /></TouchButton>
+                </nav>
+            }
+        </main>
+        break;
+}
+
+@if (_toast is not null)
+{
+    <div class="toast" role="status" @key="_toast.Id">
+        <strong>@_toast.Name</strong>
+        <span>@_toast.Hint</span>
+    </div>
+}
